@@ -4,15 +4,16 @@ import "./globals.css";
 import Link from "next/link";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { Navbar } from "./components/Navbar";
+import { ClerkProvider } from "@clerk/nextjs";
 
 const nunito = Nunito({
-  variable: "--font-geist-sans",
+  variable: "--font-nunito",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
 });
 
 const nunitoSans = Nunito_Sans({
-  variable: "--font-geist-mono",
+  variable: "--font-nunito-sans",
   subsets: ["latin"],
 });
 
@@ -49,68 +50,19 @@ function Footer() {
           <div>
             <h3 className="font-semibold mb-4">Түргэн холбоосууд</h3>
             <ul className="space-y-2 text-muted">
-              <li>
-                <Link
-                  href="/browse"
-                  className="hover:text-primary transition-colors"
-                >
-                  Амьтад үзэх
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/report"
-                  className="hover:text-primary transition-colors"
-                >
-                  Мэдээлэл оруулах
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/about"
-                  className="hover:text-primary transition-colors"
-                >
-                  Бидний тухай
-                </Link>
-              </li>
+              <li><Link href="/browse">Амьтад үзэх</Link></li>
+              <li><Link href="/report">Мэдээлэл оруулах</Link></li>
+              <li><Link href="/about">Бидний тухай</Link></li>
             </ul>
           </div>
 
           <div>
             <h3 className="font-semibold mb-4">Ангилал</h3>
             <ul className="space-y-2 text-muted">
-              <li>
-                <Link
-                  href="/browse?type=dog"
-                  className="hover:text-primary transition-colors"
-                >
-                  Нохой
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/browse?type=cat"
-                  className="hover:text-primary transition-colors"
-                >
-                  Муур
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/browse?status=lost"
-                  className="hover:text-primary transition-colors"
-                >
-                  Төөрсөн
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/browse?status=found"
-                  className="hover:text-primary transition-colors"
-                >
-                  Олдсон
-                </Link>
-              </li>
+              <li><Link href="/browse?type=dog">Нохой</Link></li>
+              <li><Link href="/browse?type=cat">Муур</Link></li>
+              <li><Link href="/browse?status=lost">Төөрсөн</Link></li>
+              <li><Link href="/browse?status=found">Олдсон</Link></li>
             </ul>
           </div>
         </div>
@@ -125,41 +77,43 @@ function Footer() {
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html lang="mn" suppressHydrationWarning>
-      <head>
-        {/* Script to prevent flash of wrong theme */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  var theme = localStorage.getItem('theme');
-                  if (theme === 'dark') {
-                    document.documentElement.classList.add('dark');
-                  } else if (theme === 'light') {
-                    document.documentElement.classList.add('light');
-                  } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                    document.documentElement.classList.add('dark');
-                  } else {
-                    document.documentElement.classList.add('light');
-                  }
-                } catch (e) {}
-              })();
-            `,
-          }}
-        />
-      </head>
-      <body className={`${nunito.variable} ${nunitoSans.variable} antialiased`}>
-        <ThemeProvider>
-          <Navbar />
-          <main className="pt-16">{children}</main>
-          <Footer />
-        </ThemeProvider>
-      </body>
-    </html>
+    <ClerkProvider>
+      <html lang="mn" suppressHydrationWarning>
+        <head>
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `
+                (function() {
+                  try {
+                    var theme = localStorage.getItem('theme');
+                    if (theme === 'dark') {
+                      document.documentElement.classList.add('dark');
+                    } else if (theme === 'light') {
+                      document.documentElement.classList.add('light');
+                    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                      document.documentElement.classList.add('dark');
+                    } else {
+                      document.documentElement.classList.add('light');
+                    }
+                  } catch (e) {}
+                })();
+              `,
+            }}
+          />
+        </head>
+
+        <body className={`${nunito.variable} ${nunitoSans.variable} antialiased`}>
+          <ThemeProvider>
+            <Navbar />
+            <main className="pt-16">{children}</main>
+            <Footer />
+          </ThemeProvider>
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }
